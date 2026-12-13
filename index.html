@@ -910,6 +910,8 @@ function dressScore(p,d){var m=(data.skin||{})[p.code];if(!m)return -1;var mt=m.
  for(var k in d.m)if(mt.indexOf(k)>=0)ms=Math.max(ms,d.m[k]);
  var main=st.filter(function(x){return x!=="clear"})[0]||"",ss=main?(d.s[main]||-2):(st.indexOf("clear")>=0?(d.s.clear||1):1);
  if(!ms)return -1;return ms*2+ss*2}
+var STONE_AR={red:"حمراء",green:"خضراء",blue:"زرقاء",purple:"بنفسجية",pink:"وردية",pastel:"ناعمة",black:"سوداء",champagne:"شامبين",orange:"برتقالية",yellow:"صفراء",brown:"عسلية"};
+function dressWhy(p){var w=skinWhy(p,""),st=((data.skin||{})[p.code]||{}).s||[],main=st.filter(function(x){return x!=="clear"&&x!=="pearl"&&x!=="multi"})[0];if(!main||!STONE_AR[main])return w;if(typeof LANG!=="undefined"&&LANG==="en")return w.replace("with colored stones","with "+main+" stones").replace("with pink stones","with "+main+" stones").replace("with pastel stones","with soft pastel stones");return w.replace("بأحجار ملوّنة","بأحجار "+STONE_AR[main]).replace("بأحجار وردية","بأحجار "+STONE_AR[main])}
 var SK={mode:"skin",skin:"",dress:"",cat:"all",more:false};
 function skinOf(p){var m=data.skin&&data.skin[p.code];return m&&m.t?m.t:null}
 function skinScore(p,sk){var m=(data.skin||{})[p.code]||{},t=m.t||[],mt=m.m||"",st=(m.s||[]).filter(function(x){return x!=="clear"}),main=st[0]||"";
@@ -943,7 +945,7 @@ function skinHtml(){
  h+='<div class="skin-cats" role="tablist" aria-label="نوع القطعة"><button class="cat" data-skcat="all" aria-pressed="'+(SK.cat==="all")+'">الكل <i class="num">'+mine.length+'</i></button>'+data.categories.filter(function(k){return cc[k.id]}).map(function(k){return '<button class="cat" data-skcat="'+esc(k.id)+'" aria-pressed="'+(SK.cat===k.id)+'">'+esc(k.name)+' <i class="num">'+cc[k.id]+'</i></button>'}).join("")+'</div>';
  var list=mine.filter(function(p){return SK.cat==="all"||p.cat===SK.cat}).map(function(p,i){return [dm?dressScore(p,s):skinScore(p,SK.skin),i,p]}).sort(function(a,b){return b[0]-a[0]||a[1]-b[1]}).map(function(x){return x[2]});
  var N=SK.more?list.length:8;
- h+='<div class="grid skin-grid">'+list.slice(0,N).map(function(p){var w=skinWhy(p,SK.skin);return cardHTML(p).replace('<div class="meta">','<div class="meta">'+(w?'<span class="skin-why">✓ '+esc(w)+'</span>':''))}).join("")+'</div>';
+ h+='<div class="grid skin-grid">'+list.slice(0,N).map(function(p){var w=dm?dressWhy(p):skinWhy(p,SK.skin);return cardHTML(p).replace('<div class="meta">','<div class="meta">'+(w?'<span class="skin-why">✓ '+esc(w)+'</span>':''))}).join("")+'</div>';
  if(list.length>N)h+='<div class="skin-more"><button class="btn" data-skmore="1">عرض كل القطع المناسبة ('+list.length+')</button></div>';
  if(!list.length)h+='<p class="skin-hint">ما عندنا قطع في هذا القسم حاليًا، جربي «الكل».</p>';
  return h+'</div></section>'}
@@ -1038,7 +1040,7 @@ function applyLang(){var r=document.documentElement;r.setAttribute("lang",LANG==
 function setLang(l){LANG=l;try{localStorage.setItem("mj-lang",l)}catch(e){}var y=window.scrollY;renderStore();applyLang();window.scrollTo(0,y)}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-lang]");if(!b)return;e.preventDefault();setLang(LANG==="en"?"ar":"en")});
 var _dateStr=dateStr;dateStr=function(iso){if(LANG!=="en")return _dateStr(iso);try{return new Date(iso).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}catch(e){return""}};
-var _skinWhy=skinWhy;skinWhy=function(p,s){var w=_skinWhy(p,s);if(LANG!=="en"||!w)return w;return w.replace("ذهبي","Gold").replace("فضي","Silver").replace("وردي","Rose gold").replace("بلونين","Two-tone").replace("باللؤلؤ","with pearls").replace("بأحجار ملوّنة","with colored stones").replace("بأحجار وردية","with pink stones").replace("بلمعة الألماس","with diamond sparkle")};
+var _skinWhy=skinWhy;skinWhy=function(p,s){var w=_skinWhy(p,s);if(LANG!=="en"||!w)return w;return w.replace("ذهبي","Gold").replace("فضي","Silver").replace("وردي","Rose gold").replace("بلونين","Two-tone").replace("باللؤلؤ","with pearls").replace("بأحجار ملوّنة","with colored stones").replace("بأحجار حمراء","with red stones").replace("بأحجار خضراء","with green stones").replace("بأحجار زرقاء","with blue stones").replace("بأحجار بنفسجية","with purple stones").replace("بأحجار ناعمة","with soft pastel stones").replace("بأحجار سوداء","with black stones").replace("بأحجار شامبين","with champagne stones").replace("بأحجار برتقالية","with orange stones").replace("بأحجار صفراء","with yellow stones").replace("بأحجار عسلية","with honey stones").replace("بأحجار وردية","with pink stones").replace("بلمعة الألماس","with diamond sparkle")};
 function lookKind(l){return l&&l.kind==="bride"?"bride":"celeb"}
 function looksHtml(kind){kind=kind||"celeb";var B=kind==="bride";var L=(data.looks||[]).filter(function(l){return l&&l.img&&lookKind(l)===kind});
  var head=B?'<section class="looks looks-bride" id="brides"><div class="wrap"><div class="looks-h"><span class="looks-eye">✦ ليلة العمر ✦</span><h2>إطلالات عرائس</h2><p>عرائس اخترن مجوهراتنا ليومهن المميز</p></div>':'<section class="looks" id="looks"><div class="wrap"><div class="looks-h"><span class="looks-eye">✦ إطلالات مميزة ✦</span><h2>اطلالات المشاهير</h2><p>وجوه معروفة اختارت قطعنا لإطلالاتها</p></div>';
