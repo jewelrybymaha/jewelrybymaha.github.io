@@ -321,6 +321,15 @@ html.adm-open,html.adm-open body{overflow:hidden}
 .tr-pray{text-align:center;margin:18px 0 0;color:#E2A39B;font-weight:600}
 @media (max-width:900px){.tr-row{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:760px){.travel{padding:40px 0}.tr-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -16px;padding:0 16px 6px}.tr-row .card{flex:0 0 62%;scroll-snap-align:start}.tr-pts li{font-size:14px;padding:7px 12px}}
+/* look videos */
+.look-v{cursor:pointer}
+.lplay{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);width:58px;height:58px;border-radius:50%;background:rgba(40,16,30,.7);color:#fff;display:grid;place-items:center;font-size:22px;padding-left:4px;z-index:2;box-shadow:0 6px 20px rgba(0,0,0,.35);border:2px solid rgba(226,163,155,.8);pointer-events:none}
+.lvbox{position:fixed;inset:0;z-index:200;background:rgba(20,6,14,.88);display:grid;place-items:center;padding:16px}
+.lv-in{position:relative;width:min(440px,100%);display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.lv-frame{width:100%;height:min(78vh,760px);border:0;border-radius:18px;background:#000}
+.lv-in .x{position:absolute;top:-6px;right:-6px;z-index:3}
+.lv-go{justify-content:center;text-align:center}
+.a2-vmark{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:50%;background:rgba(40,16,30,.75);color:#fff;display:grid;place-items:center;font-size:11px;padding-left:2px}
 
 /* Layout: plum boutique band with arch-framed pieces, then a jewelry-box catalog of dark tiles on blush pearl. */
 :root{
@@ -1095,9 +1104,17 @@ function looksHtml(kind){kind=kind||"celeb";var B=kind==="bride";var L=(data.loo
  var head=B?'<section class="looks looks-bride" id="brides"><div class="wrap"><div class="looks-h"><span class="looks-eye">✦ ليلة العمر ✦</span><h2>إطلالات عرائس</h2><p>عرائس اخترن مجوهراتنا ليومهن المميز</p></div>':'<section class="looks" id="looks"><div class="wrap"><div class="looks-h"><span class="looks-eye">✦ إطلالات مميزة ✦</span><h2>اطلالات المشاهير</h2><p>وجوه معروفة اختارت قطعنا لإطلالاتها</p></div>';
  if(!L.length)return head+'<div class="looks-row looks-soon" aria-hidden="true">'+[1,2,3].map(function(){return '<div class="look look-ph"><span>✦</span><b>قريبًا</b></div>'}).join("")+'</div></div></section>';
  return head+'<div class="looks-row" role="list">'+L.map(function(l){var p=l.code?data.pieces.find(function(x){return x.code===l.code&&!x.hidden}):null;
-  return '<figure class="look" role="listitem"'+(p?' data-look="'+esc(p.code)+'" tabindex="0"':'')+'><img loading="lazy" alt="'+esc(l.name||(B?"عروس تتألق بقطعة من مجوهرات مها":"مشهورة تتألق بقطعة من مجوهرات مها"))+'" src="'+esc(driveImg(l.img))+'"><figcaption>'+(l.name?'<b>'+esc(l.name)+'</b>':'')+(p?'<span>'+esc(p.name)+' · شوفي القطعة ‹</span>':'')+'</figcaption></figure>'}).join("")+'</div></div></section>'}
+  var lv=vidId(l.video);return '<figure class="look'+(lv?' look-v':'')+'" role="listitem"'+(lv?' data-lvid="'+esc(lv)+'"'+(p?' data-lcode="'+esc(p.code)+'"':'')+' tabindex="0"':(p?' data-look="'+esc(p.code)+'" tabindex="0"':''))+'>'+(lv?'<span class="lplay" aria-hidden="true">▶</span>':'')+'<img loading="lazy" alt="'+esc(l.name||(B?"عروس تتألق بقطعة من مجوهرات مها":"مشهورة تتألق بقطعة من مجوهرات مها"))+'" src="'+esc(driveImg(l.img))+'"><figcaption>'+(l.name?'<b>'+esc(l.name)+'</b>':'')+(p?'<span>'+esc(p.name)+' · شوفي القطعة ‹</span>':'')+'</figcaption></figure>'}).join("")+'</div></div></section>'}
 document.addEventListener("click",function(e){var f=e.target.closest&&e.target.closest("[data-look]");if(!f)return;var p=data.pieces.find(function(x){return x.code===f.getAttribute("data-look")});if(p){S.open=p.id;renderStore()}});
-document.addEventListener("keydown",function(e){if(e.key!=="Enter")return;var f=e.target.closest&&e.target.closest("[data-look]");if(f)f.click()});
+document.addEventListener("keydown",function(e){if(e.key!=="Enter")return;var f=e.target.closest&&e.target.closest("[data-look],[data-lvid]");if(f)f.click()});
+function lvClose(){var b=document.getElementById("lvbox");if(b)b.remove();document.documentElement.style.overflow=""}
+document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest("[data-lvclose]");if(c){e.preventDefault();lvClose();return}
+ var g=e.target.closest&&e.target.closest("[data-lvgo]");if(g){e.preventDefault();var pc=data.pieces.find(function(x){return x.code===g.getAttribute("data-lvgo")});lvClose();if(pc){S.open=pc.id;renderStore()}return}
+ var f=e.target.closest&&e.target.closest("[data-lvid]");if(!f)return;e.preventDefault();lvClose();var code=f.getAttribute("data-lcode"),pc=code?data.pieces.find(function(x){return x.code===code}):null;
+ var d=document.createElement("div");d.id="lvbox";d.className="lvbox";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+ d.innerHTML='<div class="lv-in"><button class="x" type="button" data-lvclose aria-label="إغلاق">×</button><iframe class="lv-frame" src="https://drive.google.com/file/d/'+esc(f.getAttribute("data-lvid"))+'/preview" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>'+(pc?'<button class="btn btn-rose lv-go" type="button" data-lvgo="'+esc(pc.code)+'">'+esc(pc.name)+' · شوفي القطعة ‹</button>':'')+'</div>';
+ d.addEventListener("click",function(ev){if(ev.target===d)lvClose()});document.body.appendChild(d);document.documentElement.style.overflow="hidden"},true);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")lvClose()});
 function loadSheet(){
  var api=String(data.settings.apiUrl||"");
  function csv(){var u=data.settings.sheetCsv;if(!u||!/^https:\/\/docs\.google\.com\//.test(u))return;
@@ -1169,10 +1186,11 @@ function drawAdmin(){
  else if(A.view==="looks"){var LK=A.look;var LI=LK.items||[];var LP=LI.filter(function(it){return it.st!=="ok"});var BR=A.lookKind==="bride";var L=(data.looks||[]).filter(function(l){return lookKind(l)===(BR?"bride":"celeb")});
   h=admTop("",true)+'<form class="a2-in a2-body" data-f="look"><h2>'+(BR?'إطلالات عرائس':'اطلالات المشاهير')+'</h2><p class="a2-note">'+(BR?'صور العرائس اللي لبسن قطعك في زواجهن.':'صور المشهورات اللي استخدمن قطعك.')+' تظهر في الصفحة الرئيسية في قسم خاص، ولو اخترتي القطعة تقدر الزبونة تضغط على الصورة وتفتح القطعة.</p>'+
   '<label class="a2-photo"><input id="a2-lfile" type="file" accept="image/*" multiple><span class="a2-cam">📸</span><b>'+(LI.length?'إضافة صور أخرى':(BR?'اختاري صور العرائس':'اختاري صور المشاهير'))+'</b><span>تقدرين تختارين عدة صور مرة وحدة</span></label>'+
-  (LI.length?'<div class="a2-grid">'+LI.map(function(it,i){return '<div class="a2-bi a2-li"><img alt="" src="'+esc(it.img)+'">'+(it.st==="ok"?'<span class="a2-ok">✓</span>':'<button type="button" class="a2-x" data-a="lrm" data-code="'+i+'" aria-label="إزالة">×</button>')+'<input class="a2-lin" data-li="'+i+'" value="'+esc(it.name||"")+'" placeholder="'+(BR?'اسم العروس (اختياري)':'اسم المشهورة (اختياري)')+'"'+(it.st==="ok"?" disabled":"")+'></div>'}).join("")+'</div>':'')+
+  (A.lvid?'<div class="a2-f a2-vid"><div class="a2-vprog"><i style="width:'+A.lvid.pct+'%"></i></div><b class="a2-vtxt">جاري رفع الفيديو… '+A.lvid.pct+'٪</b><small>خلي الصفحة مفتوحة لين يخلص</small></div>':'<label class="a2-photo a2-vpick"><input id="a2-lvfile" type="file" accept="video/*"><span class="a2-cam">🎬</span><b>'+(BR?'إضافة فيديو عروس':'إضافة فيديو مشهورة')+'</b><span>فيديو واحد كل مرة، من الكاميرا أو الألبوم</span></label>')+
+  (LI.length?'<div class="a2-grid">'+LI.map(function(it,i){return '<div class="a2-bi a2-li"><img alt="" src="'+esc(it.img)+'">'+(it.video?'<span class="a2-vmark">▶</span>':'')+(it.st==="ok"?'<span class="a2-ok">✓</span>':'<button type="button" class="a2-x" data-a="lrm" data-code="'+i+'" aria-label="إزالة">×</button>')+'<input class="a2-lin" data-li="'+i+'" value="'+esc(it.name||"")+'" placeholder="'+(BR?'اسم العروس (اختياري)':'اسم المشهورة (اختياري)')+'"'+(it.st==="ok"?" disabled":"")+'></div>'}).join("")+'</div>':'')+
   '<label class="a2-f"><span>'+(BR?'القطعة اللي لبسنها (اختياري، لكل الصور)':'القطعة اللي استخدمنها (اختياري، لكل الصور)')+'</span><select id="a2-lcode"><option value="">بدون</option>'+data.pieces.map(function(p){return '<option value="'+esc(p.code)+'"'+(LK.code===p.code?" selected":"")+'>'+esc(p.code+" · "+p.name)+'</option>'}).join("")+'</select></label>'+
   (A.err?'<p class="a2-err" role="alert">'+esc(A.err)+'</p>':"")+'<button class="a2-pri a2-big a2-bulkgo" type="submit"'+(A.busy||!LP.length?" disabled":"")+'>'+(A.busy?"جاري رفع "+LK.n+" من "+LK.total+"…":(LP.length>1?"إضافة "+LP.length+" صور للموقع":"إضافة الصورة للموقع"))+'</button>'+
-  (L.length?'<h2 style="font-size:20px;margin-top:10px">الصور الحالية ('+L.length+')</h2><div class="a2-grid">'+L.map(function(l){return '<div class="a2-bi"><img alt="" src="'+esc(driveImg(l.img))+'"><button type="button" class="a2-x'+(A.lookDel===l.id?" armed":"")+'" data-a="ldel" data-code="'+esc(l.id)+'" aria-label="حذف">'+(A.lookDel===l.id?"✓":"×")+'</button><span>'+esc(l.name||l.code||"إطلالة")+(A.lookDel===l.id?" · اضغطي ✓ للحذف":"")+'</span></div>'}).join("")+'</div>':'')+'</form>'}
+  (L.length?'<h2 style="font-size:20px;margin-top:10px">الصور الحالية ('+L.length+')</h2><div class="a2-grid">'+L.map(function(l){return '<div class="a2-bi"><img alt="" src="'+esc(driveImg(l.img))+'">'+(l.video?'<span class="a2-vmark">▶</span>':'')+'<button type="button" class="a2-x'+(A.lookDel===l.id?" armed":"")+'" data-a="ldel" data-code="'+esc(l.id)+'" aria-label="حذف">'+(A.lookDel===l.id?"✓":"×")+'</button><span>'+esc(l.name||l.code||"إطلالة")+(A.lookDel===l.id?" · اضغطي ✓ للحذف":"")+'</span></div>'}).join("")+'</div>':'')+'</form>'}
  else if(A.view==="aikey"){
   h=admTop("",true)+'<form class="a2-in a2-body" data-f="aikey"><h2>تفعيل التسمية التلقائية</h2><p class="a2-note">مرة وحدة فقط، ومجانية:</p><ol class="a2-steps"><li>افتحي <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">صفحة مفاتيح Google AI Studio</a> بنفس حساب Google حقك.</li><li>اضغطي «Create API key» (إنشاء مفتاح)، ثم انسخي المفتاح.</li><li>ارجعي هنا والصقيه في الخانة واضغطي «تفعيل».</li></ol>'+
   '<label class="a2-f"><span>المفتاح</span><input id="a2-key" dir="ltr" autocomplete="off" spellcheck="false" placeholder="AIza…"></label>'+
@@ -1194,7 +1212,7 @@ function admClick(e){var t=e.target.closest("[data-a]");if(!t)return;var a=t.get
   case "bulk":A.err="";A.bulk={cat:(data.categories[0]||{}).name||"",price:"",isNew:true,items:[],running:false,done:false,n:0};A.view="bulk";drawAdmin();A.el.scrollTop=0;break;
   case "bdrop":if(A.bulk&&!A.bulk.running){A.bulk.items.splice(+code,1);drawAdmin()}break;
   case "lrm":lookSync();A.look.items.splice(+code,1);drawAdmin();break;
-  case "looks":A.err="";A.look={};A.lookDel="";A.lookKind=code==="bride"?"bride":"celeb";A.view="looks";drawAdmin();A.el.scrollTop=0;break;
+  case "looks":A.lvid=null;A.err="";A.look={};A.lookDel="";A.lookKind=code==="bride"?"bride":"celeb";A.view="looks";drawAdmin();A.el.scrollTop=0;break;
   case "ldel":if(A.lookDel!==code){A.lookDel=code;drawAdmin();break}A.lookDel="";A.busy=true;
    api({action:"deleteLook",pin:A.pin,id:code}).then(function(j){A.busy=false;if(j&&j.ok){data.looks=(data.looks||[]).filter(function(l){return l.id!==code});toast("تم حذف الصورة");renderStore()}else toast(errText(j&&j.error));drawAdmin()}).catch(function(){A.busy=false;toast(errText());drawAdmin()});break;
   case "aikey":A.err="";A.view="aikey";drawAdmin();break;
@@ -1218,6 +1236,7 @@ function admChange(e){var t=e.target;
  if(t.id==="a2-bnew"){A.bulk.isNew=t.checked;return}
  if(t.id==="a2-bfiles"&&t.files&&t.files.length){var fs=[].slice.call(t.files);A.bulk.price=val("a2-bprice");t.closest(".a2-photo").classList.add("busy");
   fs.reduce(function(pr,f){return pr.then(function(){return compress(f,1400,.85).then(function(r){var k=Math.min(1,240/Math.max(r.canvas.width,r.canvas.height)),c=document.createElement("canvas");c.width=Math.round(r.canvas.width*k);c.height=Math.round(r.canvas.height*k);c.getContext("2d").drawImage(r.canvas,0,0,c.width,c.height);var k2=Math.min(1,640/Math.max(r.canvas.width,r.canvas.height)),c2=document.createElement("canvas");c2.width=Math.round(r.canvas.width*k2);c2.height=Math.round(r.canvas.height*k2);c2.getContext("2d").drawImage(r.canvas,0,0,c2.width,c2.height);A.bulk.items.push({img:r.canvas.toDataURL("image/jpeg",.84),thumb:c.toDataURL("image/jpeg",.7),sm:c2.toDataURL("image/jpeg",.8),st:"wait",name:""})}).catch(function(){})})},Promise.resolve()).then(function(){A.err="";drawAdmin();bulkName()});return}
+ if(t.id==="a2-lvfile"&&t.files&&t.files[0]){lookSync();lookVideo(t.files[0]);return}
  if(t.id==="a2-vfile"&&t.files&&t.files[0]){snapshotForm();upVideo(t.files[0]);return}
  if(t.id==="a2-file"&&t.files&&t.files[0]){var lbl=t.closest(".a2-photo");lbl.classList.add("busy");
   compress(t.files[0],1400,.85).then(function(r){A.img=r.canvas.toDataURL("image/jpeg",.84);A.imgPreview=A.img;snapshotForm();drawAdmin();autoName(r.canvas)}).catch(function(){A.err="ما قدرت أقرأ الصورة. جربي صورة ثانية.";drawAdmin()})}}
@@ -1239,6 +1258,26 @@ function upVideo(f){var p=A.edit;if(!p)return;
   return next().then(function(d){A.vid.pct=100;vidProg();return api({action:"videoDone",pin:A.pin,id:(d&&d.id)||"",name:j.name})})
  }).then(function(j){if(!j.ok)throw j;A.vid=null;if(A.edit){A.edit.video=j.url}A.err="";drawAdmin();toast("تم رفع الفيديو ✓ اضغطي «حفظ» عشان يظهر في الموقع")})
  .catch(function(e){A.vid=null;A.err=(e&&e.error&&errText(e.error))||errText("upload");drawAdmin()})}
+function vidUpload(f,code,prog){
+ if(f.type&&!/^video\//.test(f.type))return Promise.reject({error:"bad_video"});
+ if(f.size>1024*1024*1024)return Promise.reject({error:"video_size"});
+ var mime=f.type||"video/mp4";var vs={action:"videoStart",pin:A.pin,code:code||"",mime:mime,size:f.size,origin:location.origin};
+ return api(vs).catch(function(){return api(vs)}).then(function(j){if(!j.ok)throw j;var CH=8*1024*1024,off=0,tries=0;
+  function next(){var end=Math.min(off+CH,f.size);
+   return fetch(j.url,{method:"PUT",headers:{"Content-Range":"bytes "+off+"-"+(end-1)+"/"+f.size},body:f.slice(off,end)}).then(function(r){
+    if(r.status===308){var rg=r.headers.get("Range");off=rg?Number(rg.split("-")[1])+1:end;tries=0;prog(Math.round(off*100/f.size));return next()}
+    if(r.ok)return r.json().catch(function(){return{}});throw {error:"upload"}}).catch(function(e){if(++tries>3)throw e;return new Promise(function(ok){setTimeout(ok,2000*tries)}).then(next)})}
+  return next().then(function(d){prog(100);return api({action:"videoDone",pin:A.pin,id:(d&&d.id)||"",name:j.name})})}).then(function(j){if(!j.ok)throw j;return j.url})}
+function vidThumb(f){return new Promise(function(ok){var done=false,u="";function fin(x){if(done)return;done=true;try{URL.revokeObjectURL(u)}catch(e){}ok(x)}
+ try{var v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";u=URL.createObjectURL(f);
+  v.onloadeddata=function(){try{v.currentTime=Math.min(1,(v.duration||2)/3)}catch(e){fin("")}};
+  v.onseeked=function(){try{var k=Math.min(1,900/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext("2d").drawImage(v,0,0,c.width,c.height);fin(c.toDataURL("image/jpeg",.84))}catch(e){fin("")}};
+  v.onerror=function(){fin("")};v.src=u;setTimeout(function(){fin("")},12000)}catch(e){fin("")}})}
+function lookVideo(f){A.err="";A.lvid={pct:0};drawAdmin();
+ function pr(n){A.lvid.pct=n;var i=A.el&&A.el.querySelector(".a2-vprog i"),b=A.el&&A.el.querySelector(".a2-vtxt");if(i)i.style.width=n+"%";if(b)b.textContent="جاري رفع الفيديو… "+n+"٪"}
+ Promise.all([vidThumb(f),vidUpload(f,"look",pr)]).then(function(r){A.lvid=null;A.look.items=(A.look.items||[]).filter(function(it){return it.st!=="ok"});
+  A.look.items.push({img:r[0]||("https://lh3.googleusercontent.com/d/"+vidId(r[1])+"=w700"),video:r[1],name:""});drawAdmin();toast("تم رفع الفيديو ✓ اكتبي الاسم واضغطي «إضافة»")})
+ .catch(function(e){A.lvid=null;A.err=(e&&e.error&&errText(e.error))||errText("upload");drawAdmin()})}
 function digits(s){return String(s).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776})}
 function val(id){var el=document.getElementById(id);return el?el.value:""}
 function autoName(cv){var p=A.edit;if(!p)return;snapshotForm();if(p.name&&p.name.trim()&&p.name!==A.lastAuto)return;var c=document.createElement("canvas"),k=Math.min(1,640/Math.max(cv.width,cv.height));c.width=Math.round(cv.width*k);c.height=Math.round(cv.height*k);c.getContext("2d").drawImage(cv,0,0,c.width,c.height);var catName=(data.categories.find(function(x){return x.id===p.cat})||{}).name||"";A.naming=true;drawAdmin();
@@ -1253,9 +1292,9 @@ function admSubmit(f){var kind=f.getAttribute("data-f");A.err="";
   A.busy=true;drawAdmin();
   var body=kind==="login"?{action:"check",pin:pin}:kind==="setup"?{action:"setup",pin:pin,token:setupToken()}:{action:"changePin",pin:A.pin,newPin:pin};
   api(body).then(function(j){A.busy=false;if(!j.ok){if(j.error==="pin_exists"){history.replaceState(null,"",location.pathname+"#admin");A.view="login"}A.err=errText(j.error);drawAdmin();return}A.pin=pin;lsSet("mj-pin",pin);if(kind==="setup")history.replaceState(null,"",location.pathname+"#admin");if(kind==="pin")toast("تم تغيير الرقم السري");A.view="list";drawAdmin();aiStatus()}).catch(function(){A.busy=false;A.err=errText();drawAdmin()});return}
- if(kind==="look"){lookSync();var LK=A.look;var todo=(LK.items||[]).filter(function(it){return it.st!=="ok"});if(!todo.length){A.err="اختاري صور أول.";drawAdmin();return}
+ if(kind==="look"){lookSync();if(A.lvid){A.err="انتظري لين يخلص رفع الفيديو.";drawAdmin();return}var LK=A.look;var todo=(LK.items||[]).filter(function(it){return it.st!=="ok"});if(!todo.length){A.err="اختاري صور أول.";drawAdmin();return}
   LK.code=val("a2-lcode");A.busy=true;A.err="";LK.n=0;LK.total=todo.length;var fails=0;drawAdmin();
-  todo.reduce(function(pr,it){return pr.then(function(){LK.n++;drawAdmin();return api({action:"addLook",pin:A.pin,look:{name:it.name||"",code:LK.code,kind:A.lookKind==="bride"?"bride":"celeb"},image:it.img}).then(function(j){if(j&&j.ok)it.st="ok";else{fails++;A.err=errText(j&&j.error)}}).catch(function(){fails++;A.err=errText()})})},Promise.resolve()).then(function(){A.busy=false;var ok=todo.length-fails;
+  todo.reduce(function(pr,it){return pr.then(function(){LK.n++;drawAdmin();return api({action:"addLook",pin:A.pin,look:{name:it.name||"",code:LK.code,kind:A.lookKind==="bride"?"bride":"celeb",video:it.video||""},image:/^data:/.test(it.img||"")?it.img:""}).then(function(j){if(j&&j.ok)it.st="ok";else{fails++;A.err=errText(j&&j.error)}}).catch(function(){fails++;A.err=errText()})})},Promise.resolve()).then(function(){A.busy=false;var ok=todo.length-fails;
    LK.items=LK.items.filter(function(it){return it.st!=="ok"});if(!fails){A.err="";toast(ok>1?"تمت إضافة "+ok+" صور للموقع ✨":"تمت إضافة الصورة للموقع ✨")}else if(ok)toast("تمت إضافة "+ok+"، وباقي "+fails+" ما انرفعت. اضغطي إضافة مرة ثانية.");drawAdmin();refreshData()});return}
  if(kind==="aikey"){var key=val("a2-key").trim();if(!key){A.err="الصقي المفتاح أول.";drawAdmin();return}A.busy=true;drawAdmin();
   api({action:"setAiKey",pin:A.pin,key:key}).then(function(j){A.busy=false;if(!j.ok){A.err=j.error==="bad_key"?"المفتاح ما اشتغل. تأكدي إنك نسختيه كامل وجربي مرة ثانية.":errText(j.error);drawAdmin();return}A.ai=true;toast("تم تفعيل التسمية التلقائية ✨");A.view="list";drawAdmin()}).catch(function(){A.busy=false;A.err=errText();drawAdmin()});return}
