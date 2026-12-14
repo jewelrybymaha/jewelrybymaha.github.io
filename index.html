@@ -1112,7 +1112,7 @@ function lsGet(k){try{return localStorage.getItem(k)||""}catch(e){return""}}
 function lsSet(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
 function api(body){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),redirect:"follow"}).then(function(r){return r.json()})}
 function apiList(){return fetch(API+(API.indexOf("?")<0?"?":"&")+"t="+Date.now(),{cache:"no-store",redirect:"follow"}).then(function(r){return r.json()})}
-function errText(e){return({bad_pin:"الرقم السري غير صحيح.",locked:"محاولات كثيرة خاطئة. انتظري ربع ساعة وجربي مرة ثانية.",no_pin:"ما تم اختيار رقم سري بعد. افتحي رابط التفعيل اللي وصلك.",pin_format:"الرقم السري لازم يكون من 4 إلى 8 أرقام.",pin_exists:"الرقم السري مختار من قبل. اكتبيه هنا للدخول.",bad_token:"رابط التفعيل غير صحيح.",name_required:"اكتبي اسم القطعة.",not_found:"ما لقيت القطعة، يمكن انحذفت. حدّثي الصفحة.",server:"صار خطأ في الحفظ. جربي مرة ثانية.",bad_video:"هذا الملف مو فيديو. اختاري فيديو من الألبوم.",video_size:"الفيديو كبير جدًا. الحد الأعلى 1 جيجا.",upload:"انقطع رفع الفيديو. تأكدي من الإنترنت وجربي مرة ثانية."})[e]||"تعذّر الاتصال. تأكدي من الإنترنت وجربي مرة ثانية."}
+function errText(e){return({bad_pin:"الرقم السري غير صحيح.",locked:"محاولات كثيرة خاطئة. انتظري ربع ساعة وجربي مرة ثانية.",no_pin:"ما تم اختيار رقم سري بعد. افتحي رابط التفعيل اللي وصلك.",pin_format:"الرقم السري لازم يكون من 4 إلى 8 أرقام.",pin_exists:"الرقم السري مختار من قبل. اكتبيه هنا للدخول.",bad_token:"رابط التفعيل غير صحيح.",name_required:"اكتبي اسم القطعة.",not_found:"ما لقيت القطعة، يمكن انحذفت. حدّثي الصفحة.",server:"صار خطأ في الحفظ. جربي مرة ثانية.",bad_video:"هذا الملف مو فيديو. اختاري فيديو من الألبوم.",video_size:"الفيديو كبير جدًا. الحد الأعلى 1 جيجا.",upload:"انقطع رفع الفيديو. تأكدي من الإنترنت وجربي مرة ثانية.",busy:"الموقع مشغول بتحديث القطع الحين. انتظري دقيقة وجربي مرة ثانية."})[e]||"تعذّر الاتصال. تأكدي من الإنترنت وجربي مرة ثانية."}
 function refreshData(){if(!API)return Promise.resolve();return apiList().then(function(j){if(j&&j.rows){data.looks=j.looks||[];data.skin=j.skin||{};setSrv(j.en);applySheet(j.rows);renderStore();if(A.el)drawAdmin()}if(A.pin){setTimeout(skinTick,800);setTimeout(trTick,30000)}}).catch(function(){})}
 function setupToken(){var m=(location.hash||"").match(/^#admin-([a-f0-9]{8,})$/);return m?m[1]:""}
 function openAdmin(){
@@ -1230,7 +1230,7 @@ function upVideo(f){var p=A.edit;if(!p)return;
  if(f.type&&!/^video\//.test(f.type)){A.err=errText("bad_video");drawAdmin();return}
  if(f.size>1024*1024*1024){A.err=errText("video_size");drawAdmin();return}
  A.err="";A.vid={pct:0};drawAdmin();var mime=f.type||"video/mp4";
- api({action:"videoStart",pin:A.pin,code:p.code||"",mime:mime,size:f.size,origin:location.origin}).then(function(j){if(!j.ok)throw j;
+ var vs={action:"videoStart",pin:A.pin,code:p.code||"",mime:mime,size:f.size,origin:location.origin};api(vs).catch(function(){return api(vs)}).then(function(j){if(!j.ok)throw j;
   var CH=8*1024*1024,off=0,tries=0;
   function next(){var end=Math.min(off+CH,f.size);
    return fetch(j.url,{method:"PUT",headers:{"Content-Range":"bytes "+off+"-"+(end-1)+"/"+f.size},body:f.slice(off,end)}).then(function(r){
