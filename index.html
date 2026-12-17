@@ -898,11 +898,12 @@ function applySheet(rows){
  var ix={code:col("رقم القطعة"),name:col("اسم القطعة"),cat:col("القسم"),price:col("السعر"),old:col("السعر قبل الخصم"),status:col("الحالة"),isNew:col("جديد"),stone:col("الحجر"),metal:col("المعدن"),desc:col("الوصف"),img:col("الصورة"),hidden:col("مخفية"),video:col("الفيديو")};
  if(ix.code<0||ix.price<0)return;
  var byName={};data.categories.forEach(function(c){byName[c.name.trim()]=c.id});
- var pieces=[];rows.slice(1).forEach(function(r,k){function g(n){return ix[n]>=0?String(r[ix[n]]||"").trim():""}
+ var pieces=[],seen={};rows.slice(1).forEach(function(r,k){function g(n){return ix[n]>=0?String(r[ix[n]]||"").trim():""}
   var code=g("code"),name=g("name");if(!code&&!name)return;
   var cn=g("cat"),cid=byName[cn];if(cn&&!cid){cid="s"+k;byName[cn]=cid;data.categories.push({id:cid,name:cn})}
   var s=g("status");
-  pieces.push({id:code||("row"+k),code:code,name:name||code,cat:cid||"",price:num(g("price")),oldPrice:num(g("old")),status:/نفد/.test(s)?"sold":/طلب/.test(s)?"order":"ok",isNew:yes(g("isNew")),stone:g("stone"),metal:g("metal"),desc:g("desc"),img:driveImg(g("img")),hidden:yes(g("hidden")),video:g("video")})});
+  var id=code||("row"+k);if(seen[id])id=id+"~"+k;seen[id]=1;
+  pieces.push({id:id,code:code,name:name||code,cat:cid||"",price:num(g("price")),oldPrice:num(g("old")),status:/نفد/.test(s)?"sold":/طلب/.test(s)?"order":"ok",isNew:yes(g("isNew")),stone:g("stone"),metal:g("metal"),desc:g("desc"),img:driveImg(g("img")),hidden:yes(g("hidden")),video:g("video")})});
  data.pieces=pieces;data.updated=null
 }
 function visitHtml(s,map,ig,tt,fb,lt){
