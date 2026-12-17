@@ -128,6 +128,16 @@ html.adm-open,html.adm-open body{overflow:hidden}
 .a2-bi img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
 .a2-bi span{position:absolute;inset-inline:0;bottom:0;background:rgba(20,10,15,.72);color:#fff;font-size:11px;padding:4px 6px;line-height:1.4}
 .a2-bi.a2-up{opacity:.7}.a2-bi.a2-ok{border-color:#2e8b57}.a2-bi.a2-err{border-color:var(--danger)}
+.a2-dupbox{background:#fff4e5;border:2px solid #e0a040;border-radius:14px;padding:12px 14px;margin:10px 0;color:#5a3500;display:grid;gap:8px}
+.a2-dupbox>b{font-size:16px}
+.a2-dupl{display:grid;gap:6px}
+.a2-dupl div{display:flex;align-items:center;gap:10px}
+.a2-dupl img{width:54px;height:54px;object-fit:cover;border-radius:8px;flex:none}
+.a2-dupbox small{font-size:13px}
+.a2-dupwait{margin:6px 0}
+.a2-bi.a2-dup{border-color:#e0a040}
+.a2-bkeep{position:absolute;bottom:34px;inset-inline:6px;background:#fff;color:#5a3500;border:1px solid #e0a040;border-radius:8px;font:inherit;font-size:11px;padding:3px 6px;cursor:pointer}
+
 .a2-x{position:absolute;top:4px;inset-inline-start:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(20,10,15,.7);color:#fff;font-size:16px;line-height:1;cursor:pointer}
 .a2-bulkgo{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3;box-shadow:0 8px 24px rgba(40,10,25,.35)}
 .a2-bi span{font-size:11.5px}
@@ -1225,7 +1235,7 @@ function drawAdmin(){
  else if(A.view==="form"){var p=A.edit||{};var isNew=!p.code;var img=A.imgPreview||safeImg(p.img);
   h=admTop("",true)+'<form class="a2-in a2-body" data-f="piece"><h2>'+(isNew?"إضافة قطعة جديدة":"تعديل "+esc(p.code))+'</h2>'+
   '<label class="a2-photo'+(img?" has":"")+'"><input id="a2-file" type="file" accept="image/*">'+(img?'<img alt="" src="'+esc(img)+'"><span>اضغطي لتغيير الصورة</span>':'<span class="a2-cam">📷</span><b>صوّري القطعة أو اختاري صورة</b><span>من الكاميرا أو ألبوم الصور</span>')+'</label>'+
-  vidBlock(p)+'<label class="a2-f"><span>اسم القطعة '+(A.naming?"<em class=\"a2-naming\">✨ جاري اختيار اسم من الصورة…</em>":"<em>(يُختار تلقائيًا من الصورة، وتقدرين تعدّلينه)</em>")+'</span><input id="a2-name" value="'+esc(p.name||"")+'" placeholder="يُكتب تلقائيًا بعد اختيار الصورة"></label>'+
+  dupBox()+vidBlock(p)+'<label class="a2-f"><span>اسم القطعة '+(A.naming?"<em class=\"a2-naming\">✨ جاري اختيار اسم من الصورة…</em>":"<em>(يُختار تلقائيًا من الصورة، وتقدرين تعدّلينه)</em>")+'</span><input id="a2-name" value="'+esc(p.name||"")+'" placeholder="يُكتب تلقائيًا بعد اختيار الصورة"></label>'+
   '<label class="a2-f"><span>القسم</span><select id="a2-pcat">'+data.categories.map(function(c){return '<option value="'+esc(c.name)+'"'+(catName(p.cat)===c.name||(!p.cat&&A.cat===c.id)?" selected":"")+'>'+esc(c.name)+'</option>'}).join("")+'<option value="__new">+ قسم جديد…</option></select></label>'+
   '<label class="a2-f" id="a2-newcat-w" hidden><span>اسم القسم الجديد</span><input id="a2-newcat"></label>'+
   '<div class="a2-row"><label class="a2-f"><span>السعر (ر.س)</span><input id="a2-price" type="number" inputmode="numeric" min="0" value="'+(hasPrice(p)?esc(p.price):"")+'"></label><label class="a2-f"><span>السعر قبل الخصم</span><input id="a2-old" type="number" inputmode="numeric" min="0" value="'+(p.oldPrice!==""&&p.oldPrice!=null?esc(p.oldPrice):"")+'" placeholder="اختياري"></label></div>'+
@@ -1243,9 +1253,9 @@ function drawAdmin(){
   '<label class="a2-f"><span>السعر لكل القطع (اختياري)</span><input id="a2-bprice" type="number" inputmode="decimal" min="0" placeholder="اتركيه فاضي وحطي كل سعر بعدين" value="'+esc(B.price||"")+'"'+(busy?" disabled":"")+'></label>'+
   '<label class="a2-chk"><input type="checkbox" id="a2-bnew"'+(B.isNew?" checked":"")+(busy?" disabled":"")+'> علّميها «جديد»</label>'+
   '<label class="a2-photo a2-bpick'+(busy?" busy":"")+'"><input id="a2-bfiles" type="file" accept="image/*" multiple'+(busy?" disabled":"")+'><span class="a2-cam">🖼️</span><b>'+(B.items.length?"أضيفي صور ثانية":"اختاري صور القطع")+'</b><span>تقدرين تحددين أكثر من صورة من الألبوم</span></label>'+
-  (B.items.length?'<div class="a2-grid">'+B.items.map(function(it,i){return '<div class="a2-bi a2-'+it.st+'"><img alt="" src="'+esc(it.thumb)+'">'+(it.st==="wait"&&!busy?'<button type="button" class="a2-x" data-a="bdrop" data-code="'+i+'" aria-label="إزالة">×</button>':'')+'<span>'+(it.st==="wait"?(it.naming?"✨ جاري اختيار الاسم…":it.name?esc(it.name):"جاهزة للرفع"):it.st==="up"?"جاري الرفع…":it.st==="ok"?esc(it.code+" · "+it.name):"ما انرفعت")+'</span></div>'}).join("")+'</div>':'')+
+  (B.items.length?'<div class="a2-grid">'+B.items.map(function(it,i){return '<div class="a2-bi a2-'+it.st+'"><img alt="" src="'+esc(it.thumb)+'">'+(it.st==="dup"&&!busy?'<button type="button" class="a2-bkeep" data-a="bkeep" data-code="'+i+'">ارفعيها مع ذلك</button>':'')+((it.st==="wait"||it.st==="dup")&&!busy?'<button type="button" class="a2-x" data-a="bdrop" data-code="'+i+'" aria-label="إزالة">×</button>':'')+'<span>'+(it.st==="wait"?(it.naming?"✨ جاري اختيار الاسم…":it.name?esc(it.name):"جاهزة للرفع"):it.st==="up"?"جاري الرفع…":it.st==="ok"?esc(it.code+" · "+it.name):it.st==="dup"?"⚠️ تشبه "+esc((it.dupOf||[]).join("، ")):"ما انرفعت")+'</span></div>'}).join("")+'</div>':'')+
   (A.err?'<p class="a2-err" role="alert">'+esc(A.err)+'</p>':"")+
-  (B.done?'<button class="a2-pri a2-big" type="button" data-a="back">تم، ارجعي لقائمة القطع</button>':'<button class="a2-pri a2-big a2-bulkgo" type="submit"'+(busy||!B.items.length?" disabled":"")+'>'+(busy?"جاري رفع "+B.n+" من "+B.items.length+"…":"رفع "+(B.items.length||"")+" قطع للموقع")+'</button>')+'</form>'}
+  (B.done?'<button class="a2-pri a2-big" type="button" data-a="back">تم، ارجعي لقائمة القطع</button>':'<button class="a2-pri a2-big a2-bulkgo" type="submit"'+(busy||!B.items.length?" disabled":"")+'>'+(busy?"جاري رفع "+B.n+" من "+B.items.length+"…":"رفع "+(B.items.filter(function(x){return x.st!=="dup"}).length||"")+" قطع للموقع")+'</button>')+'</form>'}
  else if(A.view==="looks"){var LK=A.look;var LI=LK.items||[];var LP=LI.filter(function(it){return it.st!=="ok"});var BR=A.lookKind==="bride";var L=(data.looks||[]).filter(function(l){return lookKind(l)===(BR?"bride":"celeb")});
   h=admTop("",true)+'<form class="a2-in a2-body" data-f="look"><h2>'+(BR?'إطلالات عرائس':'اطلالات المشاهير')+'</h2><p class="a2-note">'+(BR?'صور العرائس اللي لبسن قطعك في زواجهن.':'صور المشهورات اللي استخدمن قطعك.')+' تظهر في الصفحة الرئيسية في قسم خاص، ولو اخترتي القطعة تقدر الزبونة تضغط على الصورة وتفتح القطعة.</p>'+
   '<label class="a2-photo"><input id="a2-lfile" type="file" accept="image/*" multiple><span class="a2-cam">📸</span><b>'+(LI.length?'إضافة صور أخرى':(BR?'اختاري صور العرائس':'اختاري صور المشاهير'))+'</b><span>تقدرين تختارين عدة صور مرة وحدة</span></label>'+
@@ -1270,9 +1280,10 @@ function admClick(e){var t=e.target.closest("[data-a]");if(!t)return;var a=t.get
   case "close":closeAdmin();break;
   case "logout":A.pin="";lsSet("mj-pin","");A.view="login";drawAdmin();break;
   case "back":if(A.view==="bulk"&&A.bulk&&A.bulk.running){toast("انتظري لين يخلص الرفع");break}A.view="list";A.edit=null;A.img=null;A.imgPreview="";A.err="";drawAdmin();break;
-  case "new":A.vid=null;A.edit={};A.lastAuto="";A.naming=false;A.img=null;A.imgPreview="";A.err="";A.view="form";drawAdmin();A.el.scrollTop=0;break;
-  case "edit":A.vid=null;A.edit=JSON.parse(JSON.stringify(findPiece(code)||{}));A.lastAuto="";A.naming=false;A.img=null;A.imgPreview="";A.err="";A.view="form";drawAdmin();A.el.scrollTop=0;break;
-  case "bulk":A.err="";A.bulk={cat:(data.categories[0]||{}).name||"",price:"",isNew:true,items:[],running:false,done:false,n:0};A.view="bulk";drawAdmin();A.el.scrollTop=0;break;
+  case "new":A.vid=null;A.edit={};A.lastAuto="";A.naming=false;A.img=null;A.imgPreview="";A.err="";A.dup=null;A.dupOk=false;A.dupBusy=false;dupLoad();A.view="form";drawAdmin();A.el.scrollTop=0;break;
+  case "edit":A.vid=null;A.edit=JSON.parse(JSON.stringify(findPiece(code)||{}));A.lastAuto="";A.naming=false;A.img=null;A.imgPreview="";A.err="";A.dup=null;A.dupOk=false;A.dupBusy=false;dupLoad();A.view="form";drawAdmin();A.el.scrollTop=0;break;
+  case "bulk":A.err="";dupLoad();A.bulk={cat:(data.categories[0]||{}).name||"",price:"",isNew:true,items:[],running:false,done:false,n:0};A.view="bulk";drawAdmin();A.el.scrollTop=0;break;
+  case "bkeep":if(A.bulk&&!A.bulk.running&&A.bulk.items[+code]){A.bulk.items[+code].st="wait";A.bulk.items[+code].keep=1;drawAdmin()}break;
   case "bdrop":if(A.bulk&&!A.bulk.running){A.bulk.items.splice(+code,1);drawAdmin()}break;
   case "lrm":lookSync();A.look.items.splice(+code,1);drawAdmin();break;
   case "looks":A.lvid=null;A.err="";A.look={};A.lookDel="";A.lookKind=code==="bride"?"bride":"celeb";A.view="looks";drawAdmin();A.el.scrollTop=0;break;
@@ -1298,11 +1309,11 @@ function admChange(e){var t=e.target;
  if(t.id==="a2-bcat"){A.bulk.cat=t.value;return}
  if(t.id==="a2-bnew"){A.bulk.isNew=t.checked;return}
  if(t.id==="a2-bfiles"&&t.files&&t.files.length){var fs=[].slice.call(t.files);A.bulk.price=val("a2-bprice");t.closest(".a2-photo").classList.add("busy");
-  fs.reduce(function(pr,f){return pr.then(function(){return compress(f,1400,.85).then(function(r){var k=Math.min(1,240/Math.max(r.canvas.width,r.canvas.height)),c=document.createElement("canvas");c.width=Math.round(r.canvas.width*k);c.height=Math.round(r.canvas.height*k);c.getContext("2d").drawImage(r.canvas,0,0,c.width,c.height);var k2=Math.min(1,640/Math.max(r.canvas.width,r.canvas.height)),c2=document.createElement("canvas");c2.width=Math.round(r.canvas.width*k2);c2.height=Math.round(r.canvas.height*k2);c2.getContext("2d").drawImage(r.canvas,0,0,c2.width,c2.height);A.bulk.items.push({img:r.canvas.toDataURL("image/jpeg",.84),thumb:c.toDataURL("image/jpeg",.7),sm:c2.toDataURL("image/jpeg",.8),st:"wait",name:""})}).catch(function(){})})},Promise.resolve()).then(function(){A.err="";drawAdmin();bulkName()});return}
+  fs.reduce(function(pr,f){return pr.then(function(){return compress(f,1400,.85).then(function(r){var k=Math.min(1,240/Math.max(r.canvas.width,r.canvas.height)),c=document.createElement("canvas");c.width=Math.round(r.canvas.width*k);c.height=Math.round(r.canvas.height*k);c.getContext("2d").drawImage(r.canvas,0,0,c.width,c.height);var k2=Math.min(1,640/Math.max(r.canvas.width,r.canvas.height)),c2=document.createElement("canvas");c2.width=Math.round(r.canvas.width*k2);c2.height=Math.round(r.canvas.height*k2);c2.getContext("2d").drawImage(r.canvas,0,0,c2.width,c2.height);A.bulk.items.push({img:r.canvas.toDataURL("image/jpeg",.84),thumb:c.toDataURL("image/jpeg",.7),sm:c2.toDataURL("image/jpeg",.8),st:"wait",name:"",dh:(function(){try{return dHash(r.canvas)}catch(e){return ""}})()})}).catch(function(){})})},Promise.resolve()).then(function(){A.err="";drawAdmin();bulkName();dupBulk()});return}
  if(t.id==="a2-lvfile"&&t.files&&t.files[0]){lookSync();lookVideo(t.files[0]);return}
  if(t.id==="a2-vfile"&&t.files&&t.files[0]){snapshotForm();upVideo(t.files[0]);return}
  if(t.id==="a2-file"&&t.files&&t.files[0]){var lbl=t.closest(".a2-photo");lbl.classList.add("busy");
-  compress(t.files[0],1400,.85).then(function(r){A.img=r.canvas.toDataURL("image/jpeg",.84);A.imgPreview=A.img;snapshotForm();drawAdmin();autoName(r.canvas)}).catch(function(){A.err="ما قدرت أقرأ الصورة. جربي صورة ثانية.";drawAdmin()})}}
+  compress(t.files[0],1400,.85).then(function(r){A.img=r.canvas.toDataURL("image/jpeg",.84);A.imgPreview=A.img;snapshotForm();dupCheck(r.canvas,A.edit&&A.edit.code);drawAdmin();autoName(r.canvas)}).catch(function(){A.err="ما قدرت أقرأ الصورة. جربي صورة ثانية.";drawAdmin()})}}
 function vidBlock(p){var v=A.vid;
  if(v)return '<div class="a2-f a2-vid"><span>فيديو القطعة</span><div class="a2-vprog"><i style="width:'+v.pct+'%"></i></div><b class="a2-vtxt">جاري رفع الفيديو… '+v.pct+'٪</b><small>خلي الصفحة مفتوحة لين يخلص</small></div>';
  return '<div class="a2-f a2-vid"><span>فيديو القطعة <em>(اختياري)</em></span>'+(p.video?'<div class="a2-vhas">🎬 القطعة فيها فيديو <button type="button" class="a2-vdel" data-a="vdel">حذف الفيديو</button></div>':"")+
@@ -1363,13 +1374,46 @@ function admSubmit(f){var kind=f.getAttribute("data-f");A.err="";
   api({action:"setAiKey",pin:A.pin,key:key}).then(function(j){A.busy=false;if(!j.ok){A.err=j.error==="bad_key"?"المفتاح ما اشتغل. تأكدي إنك نسختيه كامل وجربي مرة ثانية.":errText(j.error);drawAdmin();return}A.ai=true;toast("تم تفعيل التسمية التلقائية ✨");A.view="list";drawAdmin()}).catch(function(){A.busy=false;A.err=errText();drawAdmin()});return}
  if(kind==="bulk"){var B=A.bulk;if(B.running)return;B.price=val("a2-bprice");B.cat=val("a2-bcat");var todo=B.items.filter(function(it){return it.st==="wait"||it.st==="err"});if(!todo.length)return;B.running=true;B.n=0;A.err="";drawAdmin();
   todo.reduce(function(pr,it){return pr.then(function(){B.n++;it.st="up";drawAdmin();
-    return api({action:"add",pin:A.pin,piece:{name:it.name||"",cat:B.cat,price:B.price,status:"ok",isNew:B.isNew},image:it.img}).then(function(j){if(j&&j.ok){it.st="ok";it.code=j.code;it.name=j.name||""}else{it.st="err";if(j&&(j.error==="bad_pin"||j.error==="locked"))A.err=errText(j.error)}}).catch(function(){it.st="err"})})},Promise.resolve()).then(function(){B.running=false;var bad=B.items.filter(function(x){return x.st==="err"}).length;B.done=!bad;if(bad)A.err=bad+" صورة ما انرفعت. اضغطي الزر مرة ثانية عشان أعيد رفعها.";else toast("تمت إضافة "+B.items.length+" قطع للموقع");drawAdmin();refreshData()});return}
- if(kind==="piece"){snapshotForm();var p=A.edit;if(A.vid){A.err="انتظري لين يخلص رفع الفيديو، بعدين اضغطي حفظ.";drawAdmin();return}if(A.naming){A.err="لحظة، جاري اختيار الاسم…";drawAdmin();return}if(!p.name.trim()&&(p.code||!A.img)){A.err=errText("name_required");drawAdmin();return}
+    return api({action:"add",pin:A.pin,piece:{name:it.name||"",cat:B.cat,price:B.price,status:"ok",isNew:B.isNew},image:it.img}).then(function(j){if(j&&j.ok){it.st="ok";it.code=j.code;it.name=j.name||""}else{it.st="err";if(j&&(j.error==="bad_pin"||j.error==="locked"))A.err=errText(j.error)}}).catch(function(){it.st="err"})})},Promise.resolve()).then(function(){B.running=false;var bad=B.items.filter(function(x){return x.st==="err"}).length;B.done=!bad;if(bad)A.err=bad+" صورة ما انرفعت. اضغطي الزر مرة ثانية عشان أعيد رفعها.";else toast("تمت إضافة "+B.items.filter(function(x){return x.st==="ok"}).length+" قطع للموقع");drawAdmin();refreshData()});return}
+ if(kind==="piece"){snapshotForm();var p=A.edit;if(A.dup&&A.img&&!A.dupOk){A.dupOk=true;A.err="⚠️ الصورة تشبه صورة "+A.dup.map(function(x){return x.code}).join("، ")+". إذا متأكدة إنها قطعة مختلفة اضغطي حفظ مرة ثانية.";drawAdmin();return}if(A.vid){A.err="انتظري لين يخلص رفع الفيديو، بعدين اضغطي حفظ.";drawAdmin();return}if(A.naming){A.err="لحظة، جاري اختيار الاسم…";drawAdmin();return}if(!p.name.trim()&&(p.code||!A.img)){A.err=errText("name_required");drawAdmin();return}
   var catLabel=val("a2-pcat")==="__new"?val("a2-newcat").trim():val("a2-pcat");if(!catLabel){A.err="اكتبي اسم القسم الجديد.";drawAdmin();return}
   var piece={name:p.name,cat:catLabel,price:p.price,oldPrice:p.oldPrice,status:p.status,isNew:p.isNew,stone:p.stone,metal:p.metal,desc:p.desc,hidden:p.hidden,video:p.video||""};
   A.busy=true;drawAdmin();
   api(p.code?{action:"update",pin:A.pin,code:p.code,piece:piece,image:A.img}:{action:"add",pin:A.pin,piece:piece,image:A.img}).then(function(j){A.busy=false;if(!j.ok){A.err=errText(j.error);drawAdmin();return}
-   toast(p.code?"تم حفظ التعديلات":"تمت إضافة القطعة "+j.code+" للموقع");A.view="list";A.edit=null;A.img=null;A.imgPreview="";drawAdmin();refreshData()}).catch(function(){A.busy=false;A.err=errText();drawAdmin()})}}
+   toast(j.dup?"⚠️ هذي الصورة مرفوعة من قبل للقطعة "+j.code+"، ما انضافت مرة ثانية":p.code?"تم حفظ التعديلات":"تمت إضافة القطعة "+j.code+" للموقع");A.view="list";A.edit=null;A.img=null;A.imgPreview="";drawAdmin();refreshData()}).catch(function(){A.busy=false;A.err=errText();drawAdmin()})}}
+
+/* ---------- duplicate photo check ---------- */
+var DUPH=null,DUPP=null,DUPT=30,DUPC=12;
+function dupId(u){u=String(u||"");var m=u.match(/\/d\/([\w-]{20,})/)||u.match(/[?&]id=([\w-]{20,})/);return m?m[1]:""}
+function dupSrc(u){var id=dupId(u);if(id)return "https://lh3.googleusercontent.com/d/"+id+"=w300";u=safeImg(u);return /^(https:|images\/)/.test(u)?u:""}
+/* signature: 16x16 difference hash (shape) + 17x16 grid of colour tint (so a ruby and a sapphire version of one design stay apart) */
+function dHash(src){var w=src.naturalWidth||src.width,h=src.naturalHeight||src.height,cur=src;
+ while(w>272||h>256){w=Math.max(136,Math.ceil(w/2));h=Math.max(128,Math.ceil(h/2));var t2=document.createElement("canvas");t2.width=w;t2.height=h;var x2=t2.getContext("2d");x2.imageSmoothingQuality="high";x2.drawImage(cur,0,0,w,h);cur=t2}
+ var c=document.createElement("canvas");c.width=136;c.height=128;var x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(cur,0,0,136,128);var d=x.getImageData(0,0,136,128).data,g=[],b=[],hx="",cs="",i,y,k;
+ for(y=0;y<16;y++)for(k=0;k<17;k++){var sm=0,ca=0,cb=0;for(var yy=0;yy<8;yy++)for(var xx=0;xx<8;xx++){var o=((y*8+yy)*136+k*8+xx)*4;sm+=d[o]*.299+d[o+1]*.587+d[o+2]*.114;ca+=d[o]-d[o+1];cb+=d[o+2]-d[o+1]}g.push(sm);
+  cs+=String.fromCharCode(Math.max(-127,Math.min(127,Math.round(ca/64)))+160,Math.max(-127,Math.min(127,Math.round(cb/64)))+160)}
+ for(y=0;y<16;y++)for(k=0;k<16;k++)b.push(g[y*17+k]>g[y*17+k+1]?1:0);
+ for(i=0;i<256;i+=4)hx+=(b[i]*8+b[i+1]*4+b[i+2]*2+b[i+3]).toString(16);return hx+"|"+cs}
+function dupSame(a,b){if(!a||!b)return false;var n=0,i;for(i=0;i<64;i++){var v=parseInt(a[i],16)^parseInt(b[i],16);n+=(v&1)+(v>>1&1)+(v>>2&1)+(v>>3&1)}if(n>DUPT)return false;
+ for(i=65;i<a.length&&i<b.length;i++)if(Math.abs(a.charCodeAt(i)-b.charCodeAt(i))>DUPC)return false;return n+1}
+function dupLoad(){if(DUPP)return DUPP;if(!DUPH){try{DUPH=JSON.parse(lsGet("mj-dh3")||"{}")}catch(e){DUPH={}}}
+ var q=[],seen={};data.pieces.forEach(function(p){var s=dupSrc(p.img);if(s&&!DUPH[s]&&!seen[s]){seen[s]=1;q.push(s)}});
+ DUPP=new Promise(function(done){var n=0,live=0;if(!q.length){done();return}
+  function next(){if(!q.length){if(!live)done();return}var s=q.shift();live++;var im=new Image(),fin=false;im.crossOrigin="anonymous";
+   function end(){if(fin)return;fin=true;live--;n++;next()}
+   im.onload=function(){try{DUPH[s]=dHash(im)}catch(e){}end()};im.onerror=end;setTimeout(end,9000);im.src=s}
+  for(var i=0;i<6;i++)next()}).then(function(){DUPP=null;try{lsSet("mj-dh3",JSON.stringify(DUPH))}catch(e){}});
+ return DUPP}
+function dupFind(h,except){return dupLoad().then(function(){var out=[];data.pieces.forEach(function(p){if(except&&p.code===except)return;var s=dupSrc(p.img),o=s&&DUPH[s];if(!o)return;var d=dupSame(h,o);if(d)out.push({code:p.code,name:p.name,img:safeImg(p.img),hidden:!!p.hidden,d:d})});out.sort(function(a,b){return a.d-b.d});return out.slice(0,3)})}
+function dupCheck(cv,except){var h;try{h=dHash(cv)}catch(e){return}A.dup=null;A.dupOk=false;A.dupBusy=true;
+ dupFind(h,except).then(function(m){A.dupBusy=false;A.dup=m.length?m:null;if(m.length)toast("⚠️ تنبيه: الصورة تشبه صورة موجودة ("+m.map(function(x){return x.code}).join("، ")+")");if(A.view==="form")drawAdmin()}).catch(function(){A.dupBusy=false})}
+function dupBox(){if(A.dupBusy)return '<p class="a2-note a2-dupwait">أتأكد إن الصورة مو مكررة…</p>';if(!A.dup)return "";
+ return '<div class="a2-dupbox" role="alert"><b>⚠️ تنبيه: هذي الصورة تشبه صورة قطعة موجودة في الموقع</b><div class="a2-dupl">'+A.dup.map(function(x){return '<div>'+(x.img?'<img alt="" src="'+esc(x.img)+'">':"")+'<span><b>'+esc(x.code)+'</b> '+esc(x.name||"")+(x.hidden?' · مخفية':"")+'</span></div>'}).join("")+'</div><small>إذا هي نفس القطعة لا تحفظين. إذا متأكدة إنها قطعة مختلفة كمّلي عادي.</small></div>'}
+function dupBulk(){var B=A.bulk;if(!B)return;dupLoad().then(function(){B.items.forEach(function(it,i){if(!it.dh||it.keep||it.st!=="wait")return;var m=[];
+  data.pieces.forEach(function(p){var s=dupSrc(p.img),o=s&&DUPH[s];if(o&&dupSame(it.dh,o))m.push(p.code)});
+  for(var j=0;j<i;j++){var o2=B.items[j];if(o2.dh&&dupSame(it.dh,o2.dh)){m.push("صورة "+(j+1)+" هنا");break}}
+  if(m.length){it.st="dup";it.dupOf=m.slice(0,3)}});
+  var n=B.items.filter(function(x){return x.st==="dup"}).length;if(n){toast("⚠️ تنبيه: "+n+" صورة تشبه صور موجودة");A.err="⚠️ "+n+" من الصور تشبه صور موجودة في الموقع (عليها إطار برتقالي). ما راح تنرفع إلا إذا ضغطتي «ارفعيها مع ذلك»."}if(A.view==="bulk"&&A.bulk===B)drawAdmin()})}
 function adminRoute(){if(/^#admin/.test(location.hash))openAdmin()}
 window.addEventListener("hashchange",adminRoute);
 
