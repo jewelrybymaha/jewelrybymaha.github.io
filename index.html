@@ -1192,7 +1192,14 @@ function loadSheet(){
  var api=String(data.settings.apiUrl||"");
  function csv(){var u=data.settings.sheetCsv;if(!u||!/^https:\/\/docs\.google\.com\//.test(u))return;
  fetch(u+(u.indexOf("?")<0?"?":"&")+"t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(txt){applySheet(parseCSV(txt));renderStore();openFromHash()}).catch(function(){})}
- if(/^https:\/\/script\.google\.com\//.test(api)){fetch(api+(api.indexOf("?")<0?"?":"&")+"t="+Date.now(),{cache:"no-store",redirect:"follow"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.rows)throw 0;data.looks=j.looks||[];data.skin=j.skin||{};setSrv(j.en);applySheet(j.rows);renderStore();openFromHash()}).catch(csv)}else csv();
+ if(/^https:\/\/script\.google\.com\//.test(api)){
+  /* آخر نسخة ناجحة من البيانات تُحفظ في الجهاز: تظهر فورًا، وتبقى لو تعثّر الاتصال بالخادم (بدل «قريبًا») */
+  var KEY="mj-api1",had=false,opened=false;
+  function use(j){data.looks=j.looks||[];data.skin=j.skin||{};setSrv(j.en);applySheet(j.rows);renderStore();if(!opened){opened=true;openFromHash()}}
+  try{var c=JSON.parse(localStorage.getItem(KEY)||"null");if(c&&c.rows&&c.rows.length){use(c);had=true}}catch(e){}
+  function get(n){fetch(api+(api.indexOf("?")<0?"?":"&")+"t="+Date.now(),{cache:"no-store",redirect:"follow"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.rows)throw 0;use(j);try{localStorage.setItem(KEY,JSON.stringify({rows:j.rows,looks:j.looks||[],skin:j.skin||{},en:j.en||null}))}catch(e){}})
+   .catch(function(){if(n<2)setTimeout(function(){get(n+1)},n?4000:1500);else if(!had)csv()})}
+  get(0)}else csv();
 }
 
 /* ---------- standalone owner admin (Google Apps Script backend) ---------- */
